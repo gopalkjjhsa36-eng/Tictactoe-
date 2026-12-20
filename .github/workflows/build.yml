@@ -7,8 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
-
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -31,6 +30,7 @@ jobs:
         run: |
           pip install --upgrade pip
           pip install buildozer "cython<3.1"
+
       - name: Install Android SDK build-tools 35
         run: |
           set -e
@@ -47,22 +47,12 @@ jobs:
 
       - name: Build APK with Buildozer
         run: |
-          python3 -c '
-          import buildozer.targets.android as a, pathlib
-          p = pathlib.Path(a.__file__)
-          txt = p.read_text()
-          txt = txt.replace(
-              "latest_v_build_tools = sorted(available_v_build_tools)[-1]",
-              "latest_v_build_tools = sorted(available_v_build_tools)[-1] if available_v_build_tools else \"35.0.0\""
-          )
-          p.write_text(txt)
-          '
+          python3 -c 'import pathlib, re, buildozer.targets.android as a; p = pathlib.Path(a.__file__); t = p.read_text(); t = re.sub(r"latest_v_build_tools\s*=\s*.*", "latest_v_build_tools = installed_v_build_tools", t); t = t.replace("if latest_v_build_tools > installed_v_build_tools:", "if False:"); p.write_text(t); assert "if False:" in t'
           yes | buildozer -v android debug
-          
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
           path: bin/*.apk
-
           
