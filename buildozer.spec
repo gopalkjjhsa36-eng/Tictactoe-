@@ -16,6 +16,7 @@ fullscreen = 0
 android.api = 35
 android.minapi = 21
 android.accept_sdk_license = True
+android.skip_update = True
 android.archs = arm64-v8a
 
 [buildozer]
