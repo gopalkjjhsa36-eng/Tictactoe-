@@ -44,11 +44,21 @@ jobs:
           chmod +x "$SDK_DIR/tools/bin/sdkmanager"
           yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses
           "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-          
+
       - name: Build APK with Buildozer
         run: |
+          python3 -c '
+          import buildozer.targets.android as a, pathlib
+          p = pathlib.Path(a.__file__)
+          txt = p.read_text()
+          txt = txt.replace(
+              "latest_v_build_tools = sorted(available_v_build_tools)[-1]",
+              "latest_v_build_tools = sorted(available_v_build_tools)[-1] if available_v_build_tools else \"35.0.0\""
+          )
+          p.write_text(txt)
+          '
           yes | buildozer -v android debug
-
+          
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
